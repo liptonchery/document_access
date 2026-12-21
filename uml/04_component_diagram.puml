@@ -1,0 +1,35 @@
+@startuml
+title UML — компоненты приложения
+package "Клиентская часть" {
+  [Браузер пользователя] as Browser
+  [HTML/CSS шаблоны] as Templates
+}
+package "Сервер Flask" {
+  [Маршруты и контроллеры] as Routes
+  [Авторизация и роли] as Auth
+  [DocumentFactory] as Factory
+  [DocumentAccessFacade] as Access
+  [AuditObserver] as Observer
+  [Pandas: отчёты и CSV] as Reports
+  [REST API /api] as API
+}
+database "SQLite" as DB
+folder "uploads/" as Files
+Browser --> Routes
+Routes --> Templates
+Routes --> Auth
+Routes --> Factory
+Routes --> Access
+Routes --> Observer
+Routes --> Reports
+Browser --> API
+API --> Auth
+API --> Access
+Routes --> DB
+Auth --> DB
+Factory --> DB
+Access --> DB
+Observer --> DB
+Reports --> DB
+Routes --> Files
+@enduml

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Вход в систему{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <section class="panel login-panel">
+    <div class="eyebrow">ЗАЩИЩЁННЫЙ ДОСТУП</div>
+    <h1>Вход в систему</h1>
+    <p class="muted">Введите логин и пароль для продолжения работы.</p>
+    <form method="post">
+      <label>Логин<input name="username" required autofocus></label>
+      <label>Пароль<input type="password" name="password" required></label>
+      <button class="btn primary full">Войти</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

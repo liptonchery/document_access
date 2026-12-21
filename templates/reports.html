@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Отчёты Pandas{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">АНАЛИТИКА ДАННЫХ</div><h1>Отчёты Pandas</h1><p class="muted">Статистическая обработка журнала аудита с помощью DataFrame.</p></div><a class="btn primary" href="{{ url_for('export_report') }}">↓ Экспорт CSV</a></div>
+<div class="stats"><div class="stat"><span>Всего событий</span><strong>{{ total }}</strong></div><div class="stat"><span>Типов действий</span><strong>{{ action_counts|length }}</strong></div><div class="stat"><span>Активных пользователей</span><strong>{{ user_counts|length }}</strong></div></div>
+<div class="detail-grid">
+<section class="panel"><h2>Количество действий</h2>{% if action_counts %}{% for name, count in action_counts.items() %}<div class="bar-row"><span>{{ name }}</span><div class="bar"><i style="width: {{ (count / total * 100) if total else 0 }}%"></i></div><b>{{ count }}</b></div>{% endfor %}{% else %}<p class="empty">Данных пока нет.</p>{% endif %}</section>
+<section class="panel"><h2>Активность пользователей</h2>{% if user_counts %}{% for name, count in user_counts.items() %}<div class="bar-row"><span>{{ name }}</span><div class="bar"><i style="width: {{ (count / total * 100) if total else 0 }}%"></i></div><b>{{ count }}</b></div>{% endfor %}{% else %}<p class="empty">Данных пока нет.</p>{% endif %}</section>
+</div>
+<section class="panel"><h2>Последние 20 записей DataFrame</h2><div class="table-wrap"><table><thead><tr><th>Дата</th><th>Пользователь</th><th>Действие</th><th>Подробности</th></tr></thead><tbody>{% for row in dataframe %}<tr><td>{{ row['Дата и время'] }}</td><td>{{ row['Пользователь'] }}</td><td>{{ row['Действие'] }}</td><td>{{ row['Подробности'] }}</td></tr>{% else %}<tr><td colspan="4">Нет записей.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

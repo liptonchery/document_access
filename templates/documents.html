@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Документы{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">РЕЕСТР</div><h1>Документы</h1><p class="muted">Список материалов, доступных согласно вашим полномочиям.</p></div><a class="btn primary" href="{{ url_for('upload_document') }}">＋ Загрузить</a></div>
+<section class="panel">
+<form class="filters" method="get">
+  <input name="q" placeholder="Поиск по названию" value="{{ search }}">
+  <select name="status"><option value="">Все статусы</option>{% for key, value in STATUSES.items() %}<option value="{{ key }}" {% if selected_status == key %}selected{% endif %}>{{ value }}</option>{% endfor %}</select>
+  <select name="category"><option value="">Все категории</option>{% for item in categories %}<option {% if selected_category == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select>
+  <button class="btn primary">Фильтровать</button><a class="btn light" href="{{ url_for('documents') }}">Сбросить</a>
+</form>
+{% if documents %}
+<div class="table-wrap"><table><thead><tr><th>Документ</th><th>Автор</th><th>Конфиденциальность</th><th>Статус</th><th>Дата</th><th></th></tr></thead><tbody>
+{% for doc in documents %}<tr><td><b>{{ doc.title }}</b><small>{{ doc.original_name }}</small></td><td>{{ doc.author.full_name }}</td><td>{{ LEVELS[doc.confidentiality] }}</td><td><span class="status {{ doc.status }}">{{ STATUSES[doc.status] }}</span></td><td>{{ doc.created_at.strftime('%d.%m.%Y') }}</td><td><a href="{{ url_for('document_detail', document_id=doc.id) }}">Открыть →</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<p class="empty">По заданным условиям документы не найдены.</p>{% endif %}
+</section>
+{% endblock %}

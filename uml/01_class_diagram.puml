@@ -1,0 +1,55 @@
+@startuml
+title UML — диаграмма классов системы контроля доступа
+class User {
+  +id: int
+  +username: str
+  +full_name: str
+  +role: str
+  +active: bool
+  +set_password(password)
+  +check_password(password): bool
+}
+class Document {
+  +id: int
+  +title: str
+  +confidentiality: str
+  +status: str
+  +author_id: int
+}
+class Approval {
+  +id: int
+  +decision: str
+  +comment: str
+  +approver_id: int
+}
+class DocumentGrant {
+  +id: int
+  +can_view: bool
+  +can_download: bool
+}
+class AuditLog {
+  +id: int
+  +action: str
+  +details: str
+}
+class DocumentFactory {
+  +create(**data): Document
+}
+class DocumentAccessFacade {
+  +can_view(document, user): bool
+  +can_download(document, user): bool
+}
+class AuditObserver {
+  +update(action, details)
+}
+User "1" -- "0..*" Document : автор
+Document "1" -- "0..*" Approval
+User "1" -- "0..*" Approval : согласующий
+Document "1" -- "0..*" DocumentGrant
+User "1" -- "0..*" DocumentGrant
+User "0..1" -- "0..*" AuditLog
+DocumentFactory ..> Document : создаёт
+DocumentAccessFacade ..> Approval : проверяет
+DocumentAccessFacade ..> DocumentGrant : проверяет
+AuditObserver ..> AuditLog : записывает
+@enduml

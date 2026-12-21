@@ -1,0 +1,28 @@
+@startuml
+title UML — последовательность отправки документа на согласование
+actor Автор
+participant "Flask UI" as UI
+participant "DocumentFactory" as Factory
+database "SQLite" as DB
+participant "Согласующий" as Approver
+participant "AuditObserver" as Audit
+Автор -> UI : Заполняет форму и отправляет файл
+UI -> UI : Проверка полей и расширения
+UI -> Factory : create(параметры документа)
+Factory --> UI : объект Document (draft)
+UI -> DB : INSERT Document
+UI -> DB : INSERT Approval для согласующих
+UI -> DB : UPDATE status = pending
+UI -> Audit : update("Отправка на согласование")
+Audit -> DB : INSERT AuditLog
+UI --> Автор : Документ отправлен
+Approver -> UI : Открывает назначенный документ
+UI -> DB : Проверка Approval и прав
+DB --> UI : Результат проверки
+UI --> Approver : Карточка документа
+Approver -> UI : Решение и комментарий
+UI -> DB : UPDATE Approval и Document
+UI -> Audit : update("Решение по документу")
+Audit -> DB : INSERT AuditLog
+UI --> Approver : Решение сохранено
+@enduml

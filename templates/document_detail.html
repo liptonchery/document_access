@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">КАРТОЧКА ДОКУМЕНТА №{{ doc.id }}</div><h1>{{ doc.title }}</h1><p class="muted">{{ doc.description or 'Описание не указано' }}</p></div><span class="status large {{ doc.status }}">{{ STATUSES[doc.status] }}</span></div>
+<div class="detail-grid">
+<section class="panel">
+<h2>Сведения о документе</h2>
+<dl class="details">
+<dt>Имя файла</dt><dd>{{ doc.original_name }}</dd>
+<dt>Автор</dt><dd>{{ doc.author.full_name }}</dd>
+<dt>Категория</dt><dd>{{ doc.category }}</dd>
+<dt>Уровень доступа</dt><dd>{{ LEVELS[doc.confidentiality] }}</dd>
+<dt>Дата загрузки</dt><dd>{{ doc.created_at.strftime('%d.%m.%Y %H:%M') }}</dd>
+<dt>Последнее изменение</dt><dd>{{ doc.updated_at.strftime('%d.%m.%Y %H:%M') }}</dd>
+</dl>
+{% if can_download_document(doc) %}
+<a class="btn primary" href="{{ url_for('download_document', document_id=doc.id) }}">↓ Скачать документ</a>
+{% else %}<div class="notice">У вас есть право просмотра карточки, но нет права скачивания файла.</div>{% endif %}
+</section>
+<section class="panel">
+<h2>Этапы согласования</h2>
+{% if approvals %}
+<div class="event-list">{% for item in approvals %}
+<div class="event"><span class="dot {% if item.decision == 'approved' %}green{% elif item.decision in ['rejected','revision'] %}red{% endif %}"></span><div><b>{{ item.approver.full_name }}</b><p>{{ {'waiting':'Ожидает рассмотрения','approved':'Согласовано','rejected':'Отклонено','revision':'Возвращено на доработку'}.get(item.decision, item.decision) }}</p>{% if item.comment %}<p>Комментарий: {{ item.comment }}</p>{% endif %}<small>{{ item.decided_at.strftime('%d.%m.%Y %H:%M') if item.decided_at else 'Назначен: ' ~ item.assigned_at.strftime('%d.%m.%Y %H:%M') }}</small></div></div>
+{% endfor %}</div>
+{% else %}<p class="empty">Согласующие ещё не назначены.</p>{% endif %}
+</section>
+</div>
+
+{% if doc.author_id == current_user.id or current_user.role == 'admin' %}
+<section class="panel"><h2>Отправить на согласование</h2>
+<form method="post" action="{{ url_for('submit_document', document_id=doc.id) }}">
+<label>Выберите согласующих сотрудников</label>
+<div class="check-list">{% for person in approvers %}<label class="check"><input type="checkbox" name="approver_ids" value="{{ person.id }}"> {{ person.full_name }} <small>@{{ person.username }}</small></label>{% else %}<p class="muted">Сначала администратор должен создать пользователя с ролью «Согласующий сотрудник».</p>{% endfor %}</div>
+<button class="btn primary">Отправить на согласование</button>
+</form></section>
+{% endif %}
+
+{% if my_approval and my_approval.decision == 'waiting' %}
+<section class="panel"><h2>Рассмотрение документа</h2><form method="post" action="{{ url_for('decision', document_id=doc.id) }}">
+<label>Комментарий<textarea name="comment" rows="3" placeholder="Укажите замечания или причину решения"></textarea></label>
+<div class="actions"><button class="btn success" name="decision" value="approved">Согласовать</button><button class="btn danger" name="decision" value="rejected">Отклонить</button><button class="btn warning" name="decision" value="revision">На доработку</button></div>
+</form></section>
+{% endif %}
+
+{% if current_user.role in ['admin','manager'] %}
+<section class="panel"><h2>Управление дополнительным доступом</h2>
+<form method="post" action="{{ url_for('grant_access', document_id=doc.id) }}" class="filters">
+<select name="user_id" required>{% for person in grant_users %}<option value="{{ person.id }}">{{ person.full_name }} — {{ ROLES[person.role] }}</option>{% endfor %}</select>
+<select name="can_download"><option value="no">Только просмотр</option><option value="yes">Просмотр и скачивание</option></select>
+<button class="btn primary">Предоставить доступ</button>
+</form>
+{% if grants %}<div class="table-wrap"><table><thead><tr><th>Пользователь</th><th>Просмотр</th><th>Скачивание</th><th></th></tr></thead><tbody>
+{% for grant in grants %}<tr><td>{{ grant.user.full_name }}</td><td>Да</td><td>{{ 'Да' if grant.can_download else 'Нет' }}</td><td><form method="post" action="{{ url_for('revoke_access', document_id=doc.id, grant_id=grant.id) }}"><button class="btn danger small">Отозвать</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

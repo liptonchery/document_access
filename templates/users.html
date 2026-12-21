@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Пользователи{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">АДМИНИСТРИРОВАНИЕ</div><h1>Пользователи и роли</h1><p class="muted">Создание учётных записей и назначение уровней полномочий.</p></div></div>
+<section class="panel"><h2>Создать пользователя</h2>
+<form method="post" class="user-create">
+<label>Логин<input name="username" required></label>
+<label>ФИО<input name="full_name" required></label>
+<label>Пароль (от 8 символов)<input type="password" name="password" minlength="8" required></label>
+<label>Роль<select name="role">{% for key, value in ROLES.items() %}<option value="{{ key }}">{{ value }}</option>{% endfor %}</select></label>
+<button class="btn primary">Создать</button>
+</form></section>
+<section class="panel"><h2>Список пользователей</h2><div class="table-wrap"><table><thead><tr><th>Пользователь</th><th>Логин</th><th>Роль</th><th>Состояние</th><th>Действия</th></tr></thead><tbody>
+{% for person in users %}<tr><td><b>{{ person.full_name }}</b></td><td>{{ person.username }}</td><td><form class="inline-form" method="post" action="{{ url_for('change_role', user_id=person.id) }}"><select name="role">{% for key, value in ROLES.items() %}<option value="{{ key }}" {% if person.role == key %}selected{% endif %}>{{ value }}</option>{% endfor %}</select><button class="btn light small">Сохранить</button></form></td><td><span class="status {{ 'approved' if person.active else 'rejected' }}">{{ 'Активен' if person.active else 'Отключён' }}</span></td><td><form method="post" action="{{ url_for('toggle_user', user_id=person.id) }}"><button class="btn {{ 'danger' if person.active else 'success' }} small">{{ 'Отключить' if person.active else 'Включить' }}</button></form></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

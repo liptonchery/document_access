@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Загрузка документа{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">НОВЫЙ МАТЕРИАЛ</div><h1>Загрузка документа</h1><p class="muted">После загрузки документ получит статус «Черновик».</p></div></div>
+<section class="panel form-panel">
+<form method="post" enctype="multipart/form-data">
+<label>Название документа<input name="title" maxlength="200" required placeholder="Например, Договор поставки №15"></label>
+<label>Описание<textarea name="description" rows="3" placeholder="Краткое описание документа"></textarea></label>
+<div class="form-grid">
+<label>Категория<input name="category" value="Общие" required></label>
+<label>Уровень конфиденциальности<select name="confidentiality">{% for key, value in LEVELS.items() %}<option value="{{ key }}">{{ value }}</option>{% endfor %}</select></label>
+</div>
+<label>Файл<input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" required><small>Разрешённые форматы: PDF, DOC, DOCX, XLS, XLSX, TXT, CSV. Максимум 16 МБ.</small></label>
+<div class="actions"><button class="btn primary">Загрузить документ</button><a class="btn light" href="{{ url_for('documents') }}">Отмена</a></div>
+</form></section>
+{% endblock %}

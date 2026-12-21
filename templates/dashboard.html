@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</div><h1>Панель управления</h1>
+  <p class="muted">Здравствуйте, {{ current_user.full_name }}.</p></div>
+  <a class="btn primary" href="{{ url_for('upload_document') }}">＋ Загрузить документ</a>
+</div>
+<div class="stats">
+  <div class="stat"><span>Доступные документы</span><strong>{{ stats.total }}</strong></div>
+  <div class="stat"><span>На согласовании</span><strong>{{ stats.pending }}</strong></div>
+  <div class="stat"><span>Согласовано</span><strong>{{ stats.approved }}</strong></div>
+  <div class="stat"><span>Отклонено</span><strong>{{ stats.rejected }}</strong></div>
+</div>
+{% if current_user.role == 'approver' %}
+<div class="notice">Ожидают вашего решения: <b>{{ waiting }}</b></div>
+{% endif %}
+<section class="panel">
+  <div class="section-head"><h2>Последние доступные документы</h2><a href="{{ url_for('documents') }}">Все документы →</a></div>
+  {% if documents %}
+  <div class="table-wrap"><table><thead><tr><th>Название</th><th>Автор</th><th>Уровень</th><th>Статус</th><th></th></tr></thead><tbody>
+  {% for doc in documents %}
+  <tr><td><b>{{ doc.title }}</b><small>{{ doc.category }}</small></td><td>{{ doc.author.full_name }}</td><td>{{ LEVELS[doc.confidentiality] }}</td><td><span class="status {{ doc.status }}">{{ STATUSES[doc.status] }}</span></td><td><a href="{{ url_for('document_detail', document_id=doc.id) }}">Открыть</a></td></tr>
+  {% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="empty">Документов пока нет. Загрузите первый документ.</p>{% endif %}
+</section>
+{% if recent %}
+<section class="panel"><div class="section-head"><h2>Последние события аудита</h2><a href="{{ url_for('audit_page') }}">Весь журнал →</a></div>
+<div class="event-list">{% for item in recent %}<div class="event"><span class="dot"></span><div><b>{{ item.action }}</b><p>{{ item.details }}</p><small>{{ item.created_at.strftime('%d.%m.%Y %H:%M') }} · {{ item.user.username if item.user else 'Система' }}</small></div></div>{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}
